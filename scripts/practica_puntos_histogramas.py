@@ -68,23 +68,66 @@ def main():
     print(resumen_tipo.round(2))
     print("\nResumen general:")
     print(resumen_todos.round(2))
-    
-    # ------------------------------------------------------------------
-    # TODO 3: gráfico de puntos por tienda
-    #         - Ordena las tiendas por mediana descendente.
-    #         - Un punto por observación: ax.scatter(x + jitter, ventas)
-    #         - Jitter reproducible: rng = np.random.default_rng(7)
-    #           jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
-    #         - Marca la mediana de cada tienda con un segmento dorado (ax.hlines).
-    #         - Título, xlabel "Tienda", ylabel "Ventas diarias (USD)", ylim (0, 4000).
-    #         - Leyenda con la mediana; guardar "puntos_ventas_tienda".
-    # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
-    # TODO 4: los mismos puntos, coloreados por tipo_dia
-    #         - Un color por tipo de día (AZUL laborable, ORO fin de semana).
-    #         - Leyenda con el título "Tipo de día"; mismo orden de tiendas y mismo jitter.
-    #         - Guardar "puntos_ventas_tipo_dia".
+    # TODO 3: gráfico de puntos por tienda
+    orden = resumen_tienda.index.tolist()
+    posicion = {tienda: i for i, tienda in enumerate(orden)}
+    rng = np.random.default_rng(7)
+    jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
+    x = ventas["tienda"].map(posicion).to_numpy() + jitter
+
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.scatter(
+        x,
+        ventas["ventas"],
+        color=AZUL,
+        alpha=0.65,
+        s=28,
+        edgecolors="white",
+        linewidths=0.4,
+    )
+    for i, tienda in enumerate(orden):
+        ax.hlines(
+            resumen_tienda.loc[tienda, "median"],
+            i - 0.32,
+            i + 0.32,
+            color=ORO,
+            linewidth=2.5,
+            label="Mediana por tienda" if i == 0 else None,
+        )
+    ax.set_xticks(range(len(orden)), orden)
+    ax.set_ylim(0, 4000)
+    ax.set_title("Ventas diarias por tienda: un punto por día")
+    ax.set_xlabel("Tienda")
+    ax.set_ylabel("Ventas diarias (USD)")
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend()
+    guardar(fig, "puntos_ventas_tienda")
+
+    # TODO 4: los mismos puntos, coloreados por tipo de día
+    colores = {"Laborable": AZUL, "Fin de semana": ORO}
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for tipo, color in colores.items():
+        mascara = (ventas["tipo_dia"] == tipo).to_numpy()
+        ax.scatter(
+            x[mascara],
+            ventas.loc[mascara, "ventas"],
+            color=color,
+            alpha=0.65,
+            s=28,
+            edgecolors="white",
+            linewidths=0.4,
+            label=tipo,
+        )
+    ax.set_xticks(range(len(orden)), orden)
+    ax.set_ylim(0, 4000)
+    ax.set_title("Ventas diarias por tienda y tipo de día")
+    ax.set_xlabel("Tienda")
+    ax.set_ylabel("Ventas diarias (USD)")
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(title="Tipo de día")
+    guardar(fig, "puntos_ventas_tipo_dia")
     # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
