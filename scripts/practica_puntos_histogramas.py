@@ -183,19 +183,54 @@ def main():
     # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
-    # TODO 7: histograma por tipo de día (dos paneles)
-    #         - fig, axes = plt.subplots(1, 2, sharex=True, sharey=True)
-    #         - Mismos bins (20) y el mismo range en los dos paneles.
-    #         - Una línea vertical con la mediana de cada grupo.
-    #         - Guardar "hist_por_tipo_dia".
-    # ------------------------------------------------------------------
+    # TODO 7: histograma por tipo de día, dos paneles comparables
+    fig, axes = plt.subplots(
+        1, 2, sharex=True, sharey=True, figsize=(9.2, 4)
+    )
+    for ax, (tipo, color) in zip(axes, colores.items()):
+        datos = ventas.loc[ventas["tipo_dia"] == tipo, "ventas"]
+        ax.hist(datos, bins=20, range=limites, color=color, edgecolor="white")
+        ax.axvline(
+            datos.median(),
+            color="black",
+            linestyle="--",
+            linewidth=1.8,
+            label=f"Mediana: {datos.median():.1f} USD",
+        )
+        ax.set_title(tipo)
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.set_xlim(0, 4000)
+        ax.grid(axis="y", alpha=0.25)
+        ax.legend()
+    axes[0].set_ylabel("Días")
+    fig.suptitle("Ventas diarias por tipo de día (20 intervalos)")
+    guardar(fig, "hist_por_tipo_dia")
 
-    # ------------------------------------------------------------------
-    # TODO 8: verificación final
-    #         - Imprime los conteos por bin para 10, 20 y 40
-    #           (np.histogram con el mismo range).
-    #         - Imprime los 3 valores más bajos y los 3 más altos con su fecha.
-    #         - Confirma que hay 6 gráficos en figuras/.
+    # TODO 8: verificación final de bins, extremos y figuras
+    for bins in (10, 20, 40):
+        conteos, bordes = np.histogram(
+            ventas["ventas"], bins=bins, range=limites
+        )
+        print(
+            f"\nBins {bins}: ancho {bordes[1] - bordes[0]:.1f} USD, "
+            f"vacíos {(conteos == 0).sum()}"
+        )
+        print("Conteos:", conteos.tolist())
+
+    columnas = ["fecha", "dia_semana", "tienda", "tipo_dia", "ventas"]
+    print("\nTres ventas más bajas:")
+    print(ventas.nsmallest(3, "ventas")[columnas].to_string(index=False))
+    print("\nTres ventas más altas:")
+    print(ventas.nlargest(3, "ventas")[columnas].to_string(index=False))
+    print("\nLaborable más alto:")
+    print(
+        ventas[ventas["tipo_dia"] == "Laborable"]
+        .nlargest(1, "ventas")[columnas]
+        .to_string(index=False)
+    )
+
+    figuras = sorted(p.name for p in SALIDA.glob("*.png"))
+    print(f"\nFiguras generadas ({len(figuras)}):", figuras)
     # ------------------------------------------------------------------
 
     print(f"Listo: revisa los gráficos en {SALIDA}/")
