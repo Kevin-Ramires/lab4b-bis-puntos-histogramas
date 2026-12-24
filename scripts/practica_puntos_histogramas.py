@@ -131,17 +131,55 @@ def main():
     # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
-    # TODO 5: histogramas de 10 y 40 intervalos
-    #         - Mismos límites en los dos: range=(ventas.min(), ventas.max()).
-    #         - Título, xlabel "Ventas diarias (USD)", ylabel "Días", xlim (0, 4000).
-    #         - Guardar "hist_bins10" y "hist_bins40".
-    # ------------------------------------------------------------------
+    # TODO 5: histogramas de 10 y 40 intervalos, mismos límites
+    limites = (ventas["ventas"].min(), ventas["ventas"].max())
+    for bins in (10, 40):
+        fig, ax = plt.subplots(figsize=(7, 4.2))
+        ax.hist(
+            ventas["ventas"],
+            bins=bins,
+            range=limites,
+            color=AZUL,
+            edgecolor="white",
+        )
+        ax.set_xlim(0, 4000)
+        ax.set_title(f"Distribución de ventas diarias ({bins} intervalos)")
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.set_ylabel("Días")
+        ax.grid(axis="y", alpha=0.25)
+        guardar(fig, f"hist_bins{bins}")
 
-    # ------------------------------------------------------------------
     # TODO 6: histograma elegido (20 intervalos) con media y mediana
-    #         - ax.axvline para la media (línea sólida) y la mediana (discontinua).
-    #         - Leyenda con los valores redondeados.
-    #         - Guardar "hist_bins20".
+    media = ventas["ventas"].mean()
+    mediana = ventas["ventas"].median()
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.hist(
+        ventas["ventas"],
+        bins=20,
+        range=limites,
+        color=AZUL,
+        edgecolor="white",
+    )
+    ax.axvline(
+        media,
+        color=ORO,
+        linewidth=2,
+        label=f"Media: {media:.1f} USD",
+    )
+    ax.axvline(
+        mediana,
+        color="black",
+        linestyle="--",
+        linewidth=2,
+        label=f"Mediana: {mediana:.1f} USD",
+    )
+    ax.set_xlim(0, 4000)
+    ax.set_title("Distribución de ventas diarias (20 intervalos)")
+    ax.set_xlabel("Ventas diarias (USD)")
+    ax.set_ylabel("Días")
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend()
+    guardar(fig, "hist_bins20")
     # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
