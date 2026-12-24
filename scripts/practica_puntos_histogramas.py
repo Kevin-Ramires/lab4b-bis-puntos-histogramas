@@ -36,19 +36,39 @@ def guardar(fig, nombre):
 
 
 def main():
-    # ------------------------------------------------------------------
-    # TODO 1: carga data/ventas_express.csv en `ventas`
-    #         Imprime shape, dtypes y las primeras filas.
-    #         Pista: pd.read_csv("data/ventas_express.csv")
-    # ------------------------------------------------------------------
+        # TODO 1: carga y verificación de los datos
+    ventas = pd.read_csv("data/ventas_express.csv")
+    print("Forma:", ventas.shape)
+    print(ventas.head())
+    print(ventas.dtypes)
+    print("Faltantes por columna:")
+    print(ventas.isna().sum())
+    print("Registros por tienda:")
+    print(ventas["tienda"].value_counts())
+    print("Registros por tipo de día:")
+    print(ventas["tipo_dia"].value_counts())
 
-    # ------------------------------------------------------------------
-    # TODO 2: tablas resumen por tienda y por tipo_dia
-    #         Columnas: count, mean, median, std, min, max.
-    #         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
-    #         Pista: ventas.groupby("tienda")["ventas"].agg([...])
-    # ------------------------------------------------------------------
-
+    # TODO 2: tablas resumen por tienda y por tipo de día
+    resumen_tienda = (
+        ventas.groupby("tienda")["ventas"]
+        .agg(["count", "mean", "median", "std", "min", "max"])
+        .sort_values("median", ascending=False)
+    )
+    resumen_tipo = (
+        ventas.groupby("tipo_dia")["ventas"]
+        .agg(["count", "mean", "median", "std", "min", "max"])
+        .reindex(["Laborable", "Fin de semana"])
+    )
+    resumen_todos = ventas["ventas"].agg(
+        ["count", "mean", "median", "std", "min", "max"]
+    )
+    print("\nResumen por tienda (ordenado por mediana):")
+    print(resumen_tienda.round(2))
+    print("\nResumen por tipo de día:")
+    print(resumen_tipo.round(2))
+    print("\nResumen general:")
+    print(resumen_todos.round(2))
+    
     # ------------------------------------------------------------------
     # TODO 3: gráfico de puntos por tienda
     #         - Ordena las tiendas por mediana descendente.

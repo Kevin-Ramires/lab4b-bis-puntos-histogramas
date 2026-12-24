@@ -12,3 +12,4 @@ __pycache__/
 
 # Salidas generadas por los scripts
 figuras/
+.venv/
