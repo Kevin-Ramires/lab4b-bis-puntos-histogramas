@@ -1,4 +1,4 @@
-# Sistema
+﻿# Sistema
 .DS_Store
 
 # Python
@@ -11,5 +11,4 @@ __pycache__/
 .RData
 
 # Salidas generadas por los scripts
-figuras/
 .venv/

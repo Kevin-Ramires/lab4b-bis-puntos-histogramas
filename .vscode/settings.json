@@ -1,0 +1,8 @@
+﻿{
+  "markdown-pdf.displayHeaderFooter": false,
+  "markdown-pdf.format": "A4",
+  "markdown-pdf.margin.top": "10mm",
+  "markdown-pdf.margin.bottom": "10mm",
+  "markdown-pdf.margin.left": "12mm",
+  "markdown-pdf.margin.right": "12mm"
+}
